@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSB Lorem Ipsum Generator ★ Millennium Edition</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&family=Press+Start+2P&display=swap');
+
+    :root {
+      --neon-blue: #00cfff;
+      --neon-purple: #bf00ff;
+      --neon-pink: #ff00cc;
+      --gold: #ffd700;
+      --dark-bg: #000010;
+      --panel-bg: rgba(0, 0, 30, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ── STARFIELD ── */
+    body {
+      background: var(--dark-bg);
+      color: #e0e8ff;
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── SCANLINES overlay ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.12) 2px,
+        rgba(0,0,0,0.12) 4px
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 16px 60px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      padding: 32px 16px 24px;
+    }
+
+    .site-badge {
+      display: inline-block;
+      border: 3px solid var(--gold);
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: var(--gold);
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px var(--gold);
+      margin-bottom: 14px;
+      animation: badgePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { box-shadow: 0 0 6px var(--gold), 0 0 14px var(--gold); }
+      50%       { box-shadow: 0 0 16px var(--gold), 0 0 40px var(--gold); }
+    }
+
+    .site-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(28px, 7vw, 62px);
+      line-height: 1.1;
+      background: linear-gradient(135deg, #00cfff 0%, #bf00ff 40%, #ff00cc 70%, #ffd700 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 12px rgba(0,207,255,0.6));
+      animation: titleShimmer 4s linear infinite;
+      background-size: 200% auto;
+    }
+
+    @keyframes titleShimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .subtitle {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(10px, 2.5vw, 14px);
+      color: var(--neon-blue);
+      letter-spacing: 4px;
+      text-shadow: 0 0 10px var(--neon-blue);
+      margin-top: 8px;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      overflow: hidden;
+      background: linear-gradient(90deg, #000010, #0a0020, #000010);
+      border-top: 2px solid var(--neon-purple);
+      border-bottom: 2px solid var(--neon-purple);
+      padding: 6px 0;
+      margin: 20px 0;
+      white-space: nowrap;
+    }
+
+    .marquee-inner {
+      display: inline-block;
+      animation: marqueeScroll 22s linear infinite;
+      color: var(--neon-pink);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+    }
+
+    @keyframes marqueeScroll {
+      0%   { transform: translateX(100vw); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* ── PANEL ── */
+    .panel {
+      background: var(--panel-bg);
+      border: 2px solid var(--neon-blue);
+      border-radius: 6px;
+      padding: 28px 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 0 24px rgba(0,207,255,0.2), inset 0 0 40px rgba(0,0,60,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+      z-index: -1;
+      opacity: 0.5;
+    }
+
+    .panel-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(13px, 3vw, 18px);
+      color: var(--gold);
+      text-shadow: 0 0 10px var(--gold);
+      margin-bottom: 22px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      border-bottom: 1px solid rgba(255,215,0,0.3);
+      padding-bottom: 10px;
+    }
+
+    /* ── CONTROLS GRID ── */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 540px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: var(--neon-blue);
+      letter-spacing: 1px;
+      text-shadow: 0 0 6px var(--neon-blue);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      background: rgba(0, 0, 40, 0.9);
+      border: 2px solid var(--neon-purple);
+      border-radius: 4px;
+      color: #e0e8ff;
+      font-family: 'VT323', monospace;
+      font-size: 20px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    input[type="text"]::placeholder { color: rgba(200,200,255,0.3); }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 12px rgba(0,207,255,0.5);
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      background: linear-gradient(90deg, var(--neon-purple), var(--neon-blue));
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--neon-pink);
+      box-shadow: 0 0 10px var(--neon-pink);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--neon-pink);
+      box-shadow: 0 0 10px var(--neon-pink);
+      cursor: pointer;
+      border: none;
+    }
+
+    .range-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      color: var(--neon-pink);
+      min-width: 28px;
+      text-align: right;
+      text-shadow: 0 0 8px var(--neon-pink);
+    }
+
+    /* ── GENERATE BUTTON ── */
+    .btn-generate {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 16px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(14px, 3vw, 20px);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #000010;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+      background-size: 200% auto;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: background-position 0.4s, transform 0.1s;
+      box-shadow: 0 0 20px rgba(191,0,255,0.6);
+    }
+
+    .btn-generate:hover {
+      background-position: right center;
+      box-shadow: 0 0 36px rgba(191,0,255,0.9);
+    }
+
+    .btn-generate:active { transform: scale(0.98); }
+
+    .btn-generate::after {
+      content: '★';
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px;
+    }
+
+    /* ── OUTPUT PANEL ── */
+    #output-panel {
+      display: none;
+    }
+
+    #output-panel.visible {
+      display: block;
+    }
+
+    .output-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(18px, 4.5vw, 30px);
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 16px var(--gold), 0 0 32px rgba(255,215,0,0.4);
+      text-align: center;
+      margin-bottom: 24px;
+      letter-spacing: 2px;
+    }
+
+    .output-body {
+      line-height: 1.9;
+      font-size: clamp(17px, 2.5vw, 21px);
+      color: #ccd9ff;
+    }
+
+    .output-body p {
+      margin-bottom: 20px;
+      text-indent: 2em;
+    }
+
+    .copy-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      padding: 10px 16px;
+      border: 2px solid;
+      border-radius: 3px;
+      cursor: pointer;
+      background: transparent;
+      transition: background 0.2s, box-shadow 0.2s;
+      letter-spacing: 1px;
+    }
+
+    .btn-copy {
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+    }
+    .btn-copy:hover {
+      background: rgba(0,207,255,0.15);
+      box-shadow: 0 0 10px var(--neon-blue);
+    }
+
+    .btn-reset {
+      border-color: var(--neon-pink);
+      color: var(--neon-pink);
+    }
+    .btn-reset:hover {
+      background: rgba(255,0,204,0.15);
+      box-shadow: 0 0 10px var(--neon-pink);
+    }
+
+    .copy-confirm {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: var(--gold);
+      text-shadow: 0 0 8px var(--gold);
+      align-self: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .copy-confirm.show { opacity: 1; }
+
+    /* ── STAT BAR ── */
+    .stat-bar {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .stat-chip {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      padding: 6px 10px;
+      background: rgba(191,0,255,0.15);
+      border: 1px solid var(--neon-purple);
+      border-radius: 3px;
+      color: var(--neon-purple);
+      letter-spacing: 1px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 32px 16px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: rgba(180, 180, 255, 0.5);
+      letter-spacing: 2px;
+      line-height: 2;
+    }
+
+    .visitor-counter {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 10px;
+      border: 2px solid rgba(0,207,255,0.3);
+      color: var(--neon-blue);
+      font-size: 9px;
+      letter-spacing: 3px;
+    }
+
+    /* ── DECORATIVE STARS ── */
+    .deco-stars {
+      text-align: center;
+      color: var(--gold);
+      font-size: 22px;
+      letter-spacing: 8px;
+      margin: 14px 0;
+      text-shadow: 0 0 10px var(--gold);
+      animation: starFade 2.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes starFade {
+      from { opacity: 0.5; text-shadow: 0 0 5px var(--gold); }
+      to   { opacity: 1;   text-shadow: 0 0 20px var(--gold), 0 0 40px rgba(255,215,0,0.4); }
+    }
+
+    /* ── BLINKING CURSOR ── */
+    .blink {
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* ── STICKERS ── */
+    .sticker-float {
+      position: fixed;
+      z-index: 3;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 0 14px rgba(0,207,255,0.5)) drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+      transition: transform 0.3s ease;
+    }
+
+    .sticker-float img { display: block; width: 100%; height: auto; }
+
+    /* individual placements */
+    .sticker-group {
+      width: clamp(140px, 18vw, 240px);
+      bottom: 60px;
+      right: clamp(6px, 2vw, 24px);
+      animation: floatBob 5s ease-in-out infinite;
+    }
+
+    .sticker-guy1 {
+      width: clamp(100px, 13vw, 180px);
+      top: 180px;
+      left: clamp(4px, 1.5vw, 18px);
+      animation: floatBob 6s ease-in-out infinite 1s;
+      transform: rotate(-6deg);
+    }
+
+    .sticker-guy2 {
+      width: clamp(90px, 12vw, 160px);
+      top: 460px;
+      right: clamp(4px, 1.5vw, 18px);
+      animation: floatBob 7s ease-in-out infinite 0.5s;
+      transform: rotate(5deg);
+    }
+
+    .sticker-badge {
+      width: clamp(80px, 11vw, 150px);
+      top: 100px;
+      right: clamp(4px, 1.5vw, 18px);
+      animation: badgeSpin 8s ease-in-out infinite;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+      50%       { transform: translateY(-14px) rotate(var(--rot, 0deg)); }
+    }
+
+    @keyframes badgeSpin {
+      0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+      50%       { transform: translateY(-10px) rotate(3deg) scale(1.06); }
+    }
+
+    /* hide on very small screens so stickers don't cover content */
+    @media (max-width: 600px) {
+      .sticker-float { display: none; }
+    }
+
+    /* ── LOADING ANIMATION ── */
+    #loading {
+      display: none;
+      text-align: center;
+      padding: 30px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      color: var(--neon-purple);
+      letter-spacing: 4px;
+    }
+
+    .loading-dots span {
+      animation: loadDot 1.2s infinite;
+      opacity: 0;
+    }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes loadDot {
+      0%, 100% { opacity: 0; }
+      50%       { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="site-badge">★ MILLENNIUM EDITION ★</div>
+    <h1 class="site-title">BSB IPSUM</h1>
+    <p class="subtitle">BACKSTREET BOYS · LOREM IPSUM GENERATOR</p>
+  </header>
+
+  <div class="deco-stars">★ ☆ ★ ☆ ★ ☆ ★</div>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-inner">
+      ★ TELL ME WHY ★ EVERYBODY ★ LARGER THAN LIFE ★ MILLENNIUM ★ QUIT PLAYING GAMES ★ SHAPE OF MY HEART ★ I WANT IT THAT WAY ★ AS LONG AS YOU LOVE ME ★ ALL I HAVE TO GIVE ★ SHOW ME THE MEANING ★ THE ONE ★ INCOMPLETE ★ DROWNING ★ GET DOWN ★
+    </div>
+  </div>
+
+  <!-- CONTROLS PANEL -->
+  <div class="panel">
+    <div class="panel-title">⚙ Configure Your Ipsum</div>
+
+    <div class="controls-grid">
+
+      <div class="control-group full-width">
+        <label for="inp-title">Document Title</label>
+        <input type="text" id="inp-title" placeholder="e.g. Millennium Manifesto" maxlength="80" />
+      </div>
+
+      <div class="control-group">
+        <label for="inp-paras">Paragraphs</label>
+        <div class="range-row">
+          <input type="range" id="inp-paras" min="1" max="12" value="4" />
+          <span class="range-val" id="paras-val">4</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="inp-sents">Sentences per Paragraph</label>
+        <div class="range-row">
+          <input type="range" id="inp-sents" min="2" max="12" value="5" />
+          <span class="range-val" id="sents-val">5</span>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="btn-generate" id="btn-gen">GENERATE IPSUM</button>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading">
+    CHANNELING THE BACKSTREET ENERGY
+    <span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+  </div>
+
+  <!-- OUTPUT PANEL -->
+  <div class="panel" id="output-panel">
+    <div class="panel-title">✦ Your Lorem Ipsum</div>
+
+    <div class="stat-bar" id="stat-bar"></div>
+
+    <div id="output-title" class="output-title"></div>
+    <div class="output-body" id="output-body"></div>
+
+    <div class="copy-row">
+      <span class="copy-confirm" id="copy-confirm">★ COPIED! ★</span>
+      <button class="btn-small btn-copy" id="btn-copy">COPY TEXT</button>
+      <button class="btn-small btn-reset" id="btn-reset">CLEAR</button>
+    </div>
+  </div>
+
+  <div class="deco-stars">★ ☆ ★ ☆ ★ ☆ ★</div>
+
+</div><!-- /wrapper -->
+
+<!-- FOOTER -->
+<footer>
+  <div>✦ BSB IPSUM ✦ MILLENNIUM EDITION ✦ 1999 – FOREVER ✦</div>
+  <div>BEST VIEWED IN NETSCAPE NAVIGATOR 4.0 AT 800×600</div>
+  <div class="visitor-counter">VISITORS: <span id="visit-count">0</span></div>
+</footer>
+
+<!-- ── FLOATING STICKERS ── -->
+<div class="sticker-float sticker-group">
+  <img src="assets/sticker-group.png" alt="BSB boy band group sticker" />
+</div>
+<div class="sticker-float sticker-guy1">
+  <img src="assets/sticker-guy1.png" alt="90s boy band guy sticker" />
+</div>
+<div class="sticker-float sticker-guy2">
+  <img src="assets/sticker-guy2.png" alt="90s boy band guy sticker" />
+</div>
+<div class="sticker-float sticker-badge">
+  <img src="assets/sticker-badge.png" alt="BSB holographic badge sticker" />
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT                                               -->
+<!-- ════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+
+  // ── STARFIELD ─────────────────────────────────────────────
+  const canvas = document.getElementById('stars-canvas');
+  const ctx    = canvas.getContext('2d');
+  let stars    = [];
+  const NUM_STARS = 180;
+
+  function resizeCanvas() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < NUM_STARS; i++) {
+      stars.push({
+        x:    Math.random() * canvas.width,
+        y:    Math.random() * canvas.height,
+        r:    Math.random() * 1.8 + 0.2,
+        speed: Math.random() * 0.3 + 0.05,
+        opacity: Math.random(),
+        twinkleSpeed: Math.random() * 0.02 + 0.005,
+        twinkleDir: Math.random() > 0.5 ? 1 : -1,
+        color: ['#ffffff','#00cfff','#bf00ff','#ffd700','#ff00cc'][Math.floor(Math.random()*5)]
+      });
+    }
+  }
+
+  function animateStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      s.opacity += s.twinkleSpeed * s.twinkleDir;
+      if (s.opacity > 1)   { s.opacity = 1; s.twinkleDir = -1; }
+      if (s.opacity < 0.1) { s.opacity = 0.1; s.twinkleDir = 1; }
+      s.y += s.speed;
+      if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = s.opacity;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animateStars);
+  }
+
+  resizeCanvas();
+  initStars();
+  animateStars();
+  window.addEventListener('resize', () => { resizeCanvas(); initStars(); });
+
+  // ── VISITOR COUNTER (fake but fun) ─────────────────────────
+  const base  = 1_748_392;
+  const extra = Math.floor(Math.random() * 9999);
+  document.getElementById('visit-count').textContent = (base + extra).toLocaleString();
+
+  // ── RANGE SLIDERS ──────────────────────────────────────────
+  const parasRange = document.getElementById('inp-paras');
+  const sentsRange = document.getElementById('inp-sents');
+  const parasVal   = document.getElementById('paras-val');
+  const sentsVal   = document.getElementById('sents-val');
+
+  parasRange.addEventListener('input', () => { parasVal.textContent = parasRange.value; });
+  sentsRange.addEventListener('input', () => { sentsVal.textContent = sentsRange.value; });
+
+  // ── BSB-THEMED WORD BANKS ──────────────────────────────────
+  const OPENERS = [
+    "Baby, I", "Tell me why I", "Every night I", "Deep inside my heart, I",
+    "Nobody but you could make me", "Somewhere beyond the stars, we",
+    "In the millennium light, I", "Larger than life, my soul",
+    "All I have to give is this — I", "Quit playing games and just",
+    "Everybody, rock your body while I", "As long as you love me, I",
+    "Show me the meaning and I will", "I never want to hear you say that I",
+    "In the shape of my heart, I", "Get down and feel the rhythm while I",
+    "Out of my heart, I", "Incomplete without you, I",
+    "Drowning in the sound of your voice, I", "The one who holds your heart will always",
+    "Forever chasing midnight shadows, I", "Harmony was all we ever",
+    "Through the galaxy of feeling, we", "When the world comes crashing down, I"
+  ];
+
+  const VERBS = [
+    "believe", "remember", "surrender", "confess", "whisper",
+    "wander", "shine", "reach", "long", "feel",
+    "drift", "ignite", "promise", "dream", "surrender",
+    "chase", "hold", "embrace", "search", "discover",
+    "tremble", "soar", "vanish", "return", "ache"
+  ];
+
+  const MIDDLES = [
+    "every piece of you", "the harmony between us",
+    "the fire of a thousand midnight skies",
+    "what it means to truly be alive",
+    "the last star left burning in this galaxy",
+    "the echo of your laughter",
+    "the silence after the last slow dance",
+    "a heart too full of longing to speak",
+    "something larger than this world",
+    "the tender gravity between two souls",
+    "every beat of this fragile heart",
+    "the glow of a love unrehearsed",
+    "the music that lives inside the dark",
+    "something nobody else could understand",
+    "the shape of everything you are",
+    "a chorus that never quite fades",
+    "the feeling of forever in a single night",
+    "the rhythm of a world made new",
+    "oceans of emotion I cannot name",
+    "the blueprint of a dream we almost kept",
+    "the gold of a promise still unbroken",
+    "every star mapped to your name",
+    "the space between heartbeats",
+    "whatever it takes to make you stay"
+  ];
+
+  const ENDINGS = [
+    "and it changes everything.",
+    "and that is all I need.",
+    "into the heart of the millennium.",
+    "beneath a sky full of gold and longing.",
+    "where nobody else can follow.",
+    "and the night burns brighter for it.",
+    "as long as the music plays.",
+    "until the very last goodbye.",
+    "like stars falling in slow motion.",
+    "beyond every reason and every doubt.",
+    "and it always comes back to you.",
+    "no matter how far the distance grows.",
+    "in the language only heartbeats know.",
+    "and the world finally makes sense.",
+    "like the last line of a song you never forget.",
+    "in a harmony that needs no words.",
+    "till the neon lights of midnight fade.",
+    "and the universe holds its breath.",
+    "in ways this heart cannot contain.",
+    "forever, and then some."
+  ];
+
+  const CONNECTORS = [
+    "Because of this,", "And still,", "Yet somehow,",
+    "Through all of it,", "In those moments,", "Beyond reason,",
+    "Even so,", "And in the end,", "Somewhere inside,",
+    "With every heartbeat,", "Through the dark,", "Against all odds,"
+  ];
+
+  const SENTENCE_STARTS = [...OPENERS, ...CONNECTORS];
+
+  // ── SENTENCE BUILDER ───────────────────────────────────────
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function buildSentence() {
+    const opener = pick(SENTENCE_STARTS);
+    const verb   = pick(VERBS);
+    const middle = pick(MIDDLES);
+    const ending = pick(ENDINGS);
+    // Avoid starting with a connector that already has a trailing comma
+    // and then adding another verb redundantly — vary structure
+    const roll = Math.random();
+    if (roll < 0.33) {
+      return `${opener} ${verb} ${middle} ${ending}`;
+    } else if (roll < 0.66) {
+      return `${opener} ${middle}, and I will always ${verb} ${ending}`;
+    } else {
+      return `${opener} ${verb} ${ending.replace('and', 'while holding')} It is ${middle} that stays with me.`;
+    }
+  }
+
+  function buildParagraph(sentCount) {
+    const sentences = [];
+    for (let i = 0; i < sentCount; i++) {
+      sentences.push(buildSentence());
+    }
+    return sentences.join(' ');
+  }
+
+  function buildTitle(inputVal) {
+    if (inputVal && inputVal.trim().length > 0) {
+      return inputVal.trim();
+    }
+    const titles = [
+      "Millennium Confessions",
+      "Larger Than Life",
+      "Tell Me Why",
+      "Shape of My Heart",
+      "Show Me the Meaning of Being Lonely",
+      "Incomplete Harmonies",
+      "Everybody (Rock Your Lorem)",
+      "As Long As You Love Ipsum",
+      "Quit Playing Games with My Filler Text",
+      "The One and Only Ipsum",
+      "Drowning in Placeholder",
+      "Get Down (Filler Mix)",
+      "I Want It That Way (Paragraph One)",
+      "All I Have to Give (to This Document)"
+    ];
+    return pick(titles);
+  }
+
+  // ── GENERATE ───────────────────────────────────────────────
+  document.getElementById('btn-gen').addEventListener('click', () => {
+    const numParas = parseInt(parasRange.value, 10);
+    const numSents = parseInt(sentsRange.value, 10);
+    const titleVal = document.getElementById('inp-title').value;
+
+    const outputPanel = document.getElementById('output-panel');
+    const loading     = document.getElementById('loading');
+
+    outputPanel.classList.remove('visible');
+    loading.style.display = 'block';
+
+    // Tiny fake delay for the vibe
+    setTimeout(() => {
+      loading.style.display = 'none';
+
+      const title = buildTitle(titleVal);
+      const paragraphs = [];
+      for (let i = 0; i < numParas; i++) {
+        paragraphs.push(buildParagraph(numSents));
+      }
+
+      // Render title
+      document.getElementById('output-title').textContent = title;
+
+      // Render paragraphs
+      const bodyEl = document.getElementById('output-body');
+      bodyEl.innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
+
+      // Stat chips
+      const totalWords = paragraphs.join(' ').split(/\s+/).length;
+      document.getElementById('stat-bar').innerHTML = `
+        <span class="stat-chip">PARAGRAPHS: ${numParas}</span>
+        <span class="stat-chip">SENTENCES / ¶: ${numSents}</span>
+        <span class="stat-chip">WORDS ≈ ${totalWords}</span>
+      `;
+
+      outputPanel.classList.add('visible');
+      outputPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 900);
+  });
+
+  // ── COPY ───────────────────────────────────────────────────
+  document.getElementById('btn-copy').addEventListener('click', () => {
+    const title = document.getElementById('output-title').textContent;
+    const body  = document.getElementById('output-body').innerText;
+    const full  = `${title}\n\n${body}`;
+    navigator.clipboard.writeText(full).then(() => {
+      const confirm = document.getElementById('copy-confirm');
+      confirm.classList.add('show');
+      setTimeout(() => confirm.classList.remove('show'), 2200);
+    });
+  });
+
+  // ── RESET ──────────────────────────────────────────────────
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    document.getElementById('output-panel').classList.remove('visible');
+    document.getElementById('output-title').textContent = '';
+    document.getElementById('output-body').innerHTML = '';
+    document.getElementById('stat-bar').innerHTML = '';
+  });
+
+})();
+</script>
+</body>
+</html>
