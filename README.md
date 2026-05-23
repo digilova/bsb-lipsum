@@ -2,6 +2,8 @@
 
 A late-90s GeoCities–meets–*Millennium* lorem ipsum generator. Drop in placeholder copy with boy-band energy — no copyrighted lyrics, just BSB-coded vibes.
 
+**Live site:** https://digilova.github.io/bsb-lipsum/
+
 ## Features
 
 - **Custom output** — set a document title, paragraph count, and sentences per paragraph
